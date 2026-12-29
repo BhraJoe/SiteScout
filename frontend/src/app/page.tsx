@@ -151,20 +151,40 @@ export default function Home() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center gap-2 text-sm">
                   <span className={`w-2 h-2 rounded-full ${
-                    health?.services?.supabase ? "bg-green-500" : "bg-red-500"
+                    health
+                      ? health.services.supabase
+                        ? "bg-green-500"
+                        : "bg-red-500"
+                      : "bg-gray-400"
                   }`} />
                   <span className="text-muted-foreground">Supabase</span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {health?.services?.supabase ? "Configured" : "Not configured"}
+                    {loading
+                      ? "Checking"
+                      : error
+                        ? "Unavailable"
+                        : health?.services?.supabase
+                          ? "Configured"
+                          : "Not configured"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <span className={`w-2 h-2 rounded-full ${
-                    health?.services?.google_places ? "bg-green-500" : "bg-red-500"
+                    health
+                      ? health.services.google_places
+                        ? "bg-green-500"
+                        : "bg-red-500"
+                      : "bg-gray-400"
                   }`} />
                   <span className="text-muted-foreground">Google Places</span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {health?.services?.google_places ? "Configured" : "Not configured"}
+                    {loading
+                      ? "Checking"
+                      : error
+                        ? "Unavailable"
+                        : health?.services?.google_places
+                          ? "Configured"
+                          : "Not configured"}
                   </span>
                 </div>
               </div>
