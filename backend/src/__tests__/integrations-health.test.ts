@@ -25,7 +25,7 @@ describe("Integration Health", () => {
 
   it("reports degraded when Supabase is missing and returns JSON from route", async () => {
     vi.stubEnv("SUPABASE_URL", "")
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "")
+    vi.stubEnv("SUPABASE_URL", "")
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "")
     vi.stubEnv("GOOGLE_PLACES_API_KEY", "real-google-key")
 

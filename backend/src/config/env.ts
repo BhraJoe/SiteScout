@@ -1,9 +1,9 @@
 export function getSupabaseUrl(): string {
-  return process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+  return process.env.SUPABASE_URL || ""
 }
 
 export function getSupabaseAnonKey(): string {
-  return process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+  return process.env.SUPABASE_ANON_KEY || ""
 }
 
 export function getSupabaseServiceRoleKey(): string {
@@ -17,7 +17,7 @@ export function getGooglePlacesApiKey(): string {
 export function getAllowedOrigins(): string[] {
   const rawOrigins = [
     process.env.FRONTEND_URL,
-    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.SITE_URL,
   ]
     .filter((value): value is string => Boolean(value))
     .join(",")

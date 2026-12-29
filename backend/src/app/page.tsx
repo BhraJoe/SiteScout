@@ -24,7 +24,7 @@ export default async function BackendHome() {
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
           This service exposes the SiteScout REST API under <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">/api/v1</code>.
-          Connect the SiteScout frontend application via <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_API_URL</code>.
+          Connect the SiteScout frontend application via <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">API_URL</code>.
         </p>
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
           <div className="flex items-center gap-2 mb-1">

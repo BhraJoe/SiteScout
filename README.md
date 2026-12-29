@@ -78,10 +78,10 @@ Set:
 cp frontend/.env.example frontend/.env.local
 ```
 Set:
-- `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
+- `API_URL=http://localhost:4000/api/v1`
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SITE_URL=http://localhost:3000`
 
 ### 3. Apply Database Migrations
 
@@ -135,10 +135,10 @@ Deploy `backend/` and `frontend/` as **two separate Vercel projects**:
 2. **Frontend Vercel Project**
    - Root Directory: `frontend`
    - Environment Variables:
-     - `NEXT_PUBLIC_API_URL=https://your-backend-domain.vercel.app/api/v1`
-     - `NEXT_PUBLIC_SUPABASE_URL`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-     - `NEXT_PUBLIC_SITE_URL=https://your-frontend-domain.vercel.app`
+     - `API_URL=https://your-backend-domain.vercel.app/api/v1`
+     - `SUPABASE_URL`
+     - `SUPABASE_ANON_KEY`
+     - `SITE_URL=https://your-frontend-domain.vercel.app`
 
 3. **Supabase Production Auth URLs**
    - In Supabase Dashboard → Authentication → URL Configuration:

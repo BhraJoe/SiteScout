@@ -15,7 +15,7 @@ import type {
 } from "@/types"
 
 const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+  process.env.API_URL || "http://localhost:4000/api/v1"
 ).replace(/\/+$/, "")
 
 export class ApiError extends Error {
