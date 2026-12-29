@@ -15,9 +15,21 @@ export function getGooglePlacesApiKey(): string {
 }
 
 export function getAllowedOrigins(): string[] {
-  const raw = process.env.FRONTEND_URL || "http://localhost:3000"
-  return raw
+  const rawOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(",")
+
+  const configured = rawOrigins
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean)
+
+  return [
+    ...configured,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]
 }

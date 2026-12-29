@@ -24,6 +24,17 @@ describe("CORS and Rate Limiting Middleware", () => {
     expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull()
   })
 
+  it("allows local frontend origins on non-default ports", () => {
+    const req = new NextRequest("http://localhost:4000/api/v1/leads", {
+      headers: { origin: "http://localhost:3001" },
+    })
+
+    const res = applyCorsHeaders(new Response("ok") as any, req)
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(
+      "http://localhost:3001",
+    )
+  })
+
   it("enforces per-IP discovery rate limits", () => {
     const testIp = `10.0.0.${Math.floor(Math.random() * 200) + 1}`
     let lastAllowed = true

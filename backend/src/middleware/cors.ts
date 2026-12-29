@@ -9,6 +9,16 @@ export function resolveAllowedOrigin(request: NextRequest): string | null {
   if (allowed.includes("*") || allowed.includes(origin)) {
     return origin
   }
+
+  try {
+    const hostname = new URL(origin).hostname
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      return origin
+    }
+  } catch {
+    // Invalid origins are rejected by the checks below.
+  }
+
   return null
 }
 
