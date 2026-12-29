@@ -1,7 +1,49 @@
+"use client"
+
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { Search, ShieldCheck, TrendingUp, ArrowRight, Globe2, Building2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { integrationService } from "@/services/api"
+
+type HealthStatus = {
+  status: string
+  timestamp: string
+  services: { supabase: boolean; google_places: boolean }
+}
 
 export default function Home() {
+  const [health, setHealth] = useState<HealthStatus | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const loading = health === null && error === null
+
+  useEffect(() => {
+    let mounted = true
+    integrationService.healthCheck()
+      .then((data) => {
+        if (mounted) setHealth(data)
+      })
+      .catch((err: unknown) => {
+        if (mounted) setError(err instanceof Error ? err.message : "Failed to load API health status")
+      })
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  const statusVariant =
+    health?.status === "healthy" ? "success" : health?.status === "degraded" ? "warning" : "error"
+  const statusLabel = health?.status
+    ? health.status.charAt(0).toUpperCase() + health.status.slice(1)
+    : "—"
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <nav className="border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-20">
@@ -45,6 +87,14 @@ export default function Home() {
         </div>
       </nav>
 
+      {error && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 mb-6">
+            API health check failed: {error}
+          </div>
+        </div>
+      )}
+
       <section className="relative pt-16 pb-24 lg:pt-28 lg:pb-32 overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
@@ -76,6 +126,50 @@ export default function Home() {
               </Link>
             </div>
           </div>
+
+          {/* API health status */}
+          <Card className="mt-12 max-w-2xl mx-auto">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" />
+                  Backend API Health
+                </CardTitle>
+                <CardDescription>
+                  {loading
+                    ? "Checking /api/v1/integrations/health…"
+                    : error
+                      ? `Health check unavailable: ${error}`
+                      : `Status: ${statusLabel} &bull; ${new Date(health!.timestamp).toLocaleString()}`}
+                </CardDescription>
+              </div>
+              <Badge variant={statusVariant} className="whitespace-nowrap">
+                {statusLabel}
+              </Badge>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className={`w-2 h-2 rounded-full ${
+                    health?.services?.supabase ? "bg-green-500" : "bg-red-500"
+                  }`} />
+                  <span className="text-muted-foreground">Supabase</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {health?.services?.supabase ? "Configured" : "Not configured"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className={`w-2 h-2 rounded-full ${
+                    health?.services?.google_places ? "bg-green-500" : "bg-red-500"
+                  }`} />
+                  <span className="text-muted-foreground">Google Places</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {health?.services?.google_places ? "Configured" : "Not configured"}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
@@ -115,7 +209,7 @@ export default function Home() {
               <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-5">
                 <TrendingUp className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">3. Lead & Outreach CRM</h3>
+              <h3 className="text-lg font-semibold mb-2">3. Lead &amp; Outreach CRM</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Save prospects to your personal pipeline, log contact attempts,
                 schedule follow-ups, and export clean CSV reports anytime.
@@ -129,7 +223,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-primary" />
-            <span>SiteScout &mdash; Business Discovery & Website Opportunity Finder</span>
+            <span>SiteScout &mdash; Business Discovery &amp; Website Opportunity Finder</span>
           </div>
           <span>Initial Market: Ghana &bull; Expandable Globally</span>
         </div>
