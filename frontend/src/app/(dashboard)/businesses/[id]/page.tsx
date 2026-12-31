@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import {
@@ -14,6 +14,8 @@ import {
   BookmarkPlus,
   Clock,
   Star,
+  Copy,
+  Link as LinkIcon,
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -25,6 +27,32 @@ import { LeadStatusBadge, WebsiteStatusBadge } from "@/components/shared/StatusB
 import { WEBSITE_STATUS_OPTIONS } from "@/lib/constants"
 import { activityService, businessService, leadService } from "@/services/api"
 import type { Business, Lead, LeadActivity, LeadNote, WebsiteStatus } from "@/types"
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(text)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <Button
+      variant="ghost"
+      size="small"
+      onClick={handleCopy}
+      className="h-7 w-7 p-0"
+      title={copied ? "Copied!" : `Copy ${label}`}
+    >
+      {copied ? (
+        <span className="text-green-600">✓</span>
+      ) : (
+        <Copy className="h-3.5 w-3.5" />
+      )}
+    </Button>
+  )
+}
 
 export default function BusinessDetailsPage() {
   const params = useParams<{ id: string }>()
@@ -177,6 +205,8 @@ export default function BusinessDetailsPage() {
     )
   }
 
+  const socialLinks = business.social_links ? Object.entries(business.social_links) : []
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -230,6 +260,108 @@ export default function BusinessDetailsPage() {
         </div>
       )}
 
+      {/* Contact Information - prominent contact card */}
+      <Card className="overflow-hidden">
+        <CardHeader>
+          <CardTitle className="text-lg">Contact Information</CardTitle>
+          <CardDescription>
+            Reach out to {business.name} directly using the details below.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {business.email ? (
+            <div className="flex flex-col items-start gap-2 p-3 rounded-lg bg-muted border border-border">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <Mail className="h-3 w-3" />
+                <span>Email</span>
+              </div>
+              <div className="flex items-center gap-2 w-full">
+                <a
+                  href={`mailto:${business.email}`}
+                  className="flex-1 text-primary font-medium hover:underline break-all"
+                >
+                  {business.email}
+                </a>
+                <CopyButton text={business.email} label="email" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-muted border border-border">
+              <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+              <p className="text-xs font-medium text-muted-foreground">No email listed</p>
+            </div>
+          )}
+          {business.phone ? (
+            <div className="flex flex-col items-start gap-2 p-3 rounded-lg bg-muted border border-border">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <Phone className="h-3 w-3" />
+                <span>Phone</span>
+              </div>
+              <div className="flex items-center gap-2 w-full">
+                <a
+                  href={`tel:${business.phone}`}
+                  className="flex-1 text-primary font-medium hover:underline break-all"
+                >
+                  {business.phone}
+                </a>
+                <CopyButton text={business.phone} label="phone" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-muted border border-border">
+              <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+              <p className="text-xs font-medium text-muted-foreground">No phone listed</p>
+            </div>
+          )}
+          {business.address ? (
+            <div className="flex flex-col items-start gap-2 p-3 rounded-lg bg-muted border border-border">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <MapPin className="h-3 w-3" />
+                <span>Address</span>
+              </div>
+              <div className="w-full">
+                <p className="text-sm text-foreground break-all">{business.address}</p>
+                <p className="text-xs text-muted-foreground">
+                  {business.city}, {business.region}, {business.country}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-muted border border-border">
+              <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+              <p className="text-xs font-medium text-muted-foreground">
+                {business.city}, {business.region}, {business.country}
+              </p>
+            </div>
+          )}
+          {socialLinks.length > 0 && (
+            <div className="flex flex-col items-start gap-2 p-3 rounded-lg bg-muted border border-border sm:col-span-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <LinkIcon className="h-3 w-3" />
+                <span>Social Links</span>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap w-full">
+                {socialLinks.map(([platform, url]) => {
+                  return (
+                    <a
+                      key={platform}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-muted-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
+                    >
+                      <LinkIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate max-w-xs">{platform.charAt(0).toUpperCase() + platform.slice(1)}</span>
+                      <span className="ml-auto text-[10px] text-muted-foreground">Open</span>
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Business Information */}
@@ -245,20 +377,6 @@ export default function BusinessDetailsPage() {
                   <p className="text-foreground">
                     {business.address || `${business.city}, ${business.region}, ${business.country}`}
                   </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Phone</p>
-                  <p className="text-foreground">{business.phone || "Not listed"}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Mail className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Email</p>
-                  <p className="text-foreground">{business.email || "Not listed"}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">

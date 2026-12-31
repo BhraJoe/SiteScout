@@ -18,7 +18,7 @@ export function DashboardLayout({
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="flex h-screen bg-muted/40 overflow-hidden">
+    <div className="flex h-screen bg-muted/40 overflow-visible">
       <Sidebar
         user={user}
         onLogout={onLogout}
@@ -26,7 +26,7 @@ export function DashboardLayout({
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-visible">
         <TopNav
           user={user}
           onMenuToggle={() => setMobileOpen(true)}

@@ -4,6 +4,7 @@ import Link from "next/link"
 import {
   MapPin,
   Phone,
+  Mail,
   ExternalLink,
   BookmarkPlus,
   ShieldCheck,
@@ -84,13 +85,26 @@ export function BusinessTable({
                   {business.phone ? (
                     <div className="flex items-center gap-1">
                       <Phone className="h-3 w-3 shrink-0" />
-                      <span>{business.phone}</span>
+                      <a
+                        href={`tel:${business.phone}`}
+                        className="text-primary hover:underline truncate max-w-[160px]"
+                      >
+                        {business.phone}
+                      </a>
                     </div>
                   ) : (
                     <span>No phone</span>
                   )}
                   {business.email && (
-                    <div className="truncate max-w-[160px]">{business.email}</div>
+                    <div className="flex items-center gap-1">
+                      <Mail className="h-3 w-3 shrink-0" />
+                      <a
+                        href={`mailto:${business.email}`}
+                        className="text-primary hover:underline truncate max-w-[160px]"
+                      >
+                        {business.email}
+                      </a>
+                    </div>
                   )}
                 </TableCell>
                 <TableCell className="px-4 py-3 text-xs">

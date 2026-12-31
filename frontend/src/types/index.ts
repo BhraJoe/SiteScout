@@ -89,6 +89,7 @@ export interface Lead {
   opportunity_score?: number | null
   opportunity_breakdown?: OpportunityScoreBreakdown | null
   social_links?: Record<string, string> | null
+  conversion_score?: number | null
   created_at: string
   updated_at: string
 }
@@ -179,4 +180,112 @@ export interface DashboardStats {
   recent_discoveries: Business[]
   recent_leads: Lead[]
   recent_activities: LeadActivity[]
+  total_teams?: number
+  total_website_audits?: number
+  total_outreach_emails?: number
+  total_sms_messages?: number
+  total_scheduled_jobs?: number
+  total_proposals?: number
+}
+
+export interface Team {
+  id: string
+  name: string
+  slug: string
+  owner_id: string
+  description?: string | null
+  created_at: string
+  updated_at: string
+  team_members?: TeamMember[]
+}
+
+export interface TeamMember {
+  id: string
+  team_id: string
+  user_id: string
+  role: "owner" | "admin" | "member"
+  joined_at: string
+}
+
+export interface WebsiteAudit {
+  id: string
+  business_id: string
+  lead_id?: string | null
+  user_id: string
+  url: string
+  status: "pending" | "completed" | "failed"
+  score?: number | null
+  cms_detected?: string | null
+  ssl_detected?: boolean | null
+  mobile_friendly?: boolean | null
+  page_speed_score?: number | null
+  meta_title?: string | null
+  meta_description?: string | null
+  has_analytics?: boolean | null
+  has_schema?: boolean | null
+  issues: Array<{ type: string; severity: string; message: string }>
+  recommendations: Array<{ title: string; description: string }>
+  audited_at?: string | null
+  created_at: string
+}
+
+export interface OutreachEmail {
+  id: string
+  lead_id: string
+  user_id: string
+  subject: string
+  body: string
+  channel: "email" | "whatsapp" | "sms"
+  status: "draft" | "sent" | "failed"
+  sent_at?: string | null
+  created_at: string
+}
+
+export interface SmsMessage {
+  id: string
+  lead_id: string
+  user_id: string
+  phone: string
+  message: string
+  status: "queued" | "sent" | "failed" | "delivered"
+  provider_message_id?: string | null
+  error_message?: string | null
+  sent_at?: string | null
+  created_at: string
+}
+
+export interface ScheduledDiscoveryJob {
+  id: string
+  user_id: string
+  name: string
+  country: string
+  region?: string | null
+  city?: string | null
+  category?: string | null
+  cron_expression: string
+  is_active: boolean
+  last_run_at?: string | null
+  next_run_at?: string | null
+  total_runs: number
+  total_found: number
+  created_at: string
+  updated_at: string
+}
+
+export interface ProposalTemplate {
+  id: string
+  user_id: string
+  name: string
+  title: string
+  price_tier: "starter" | "growth" | "enterprise"
+  price_amount: number
+  currency: string
+  timeline_days: number
+  includes_seo: boolean
+  includes_hosting: boolean
+  includes_maintenance: boolean
+  content_blocks: Array<{ type: string; title: string; content: string }>
+  is_default: boolean
+  created_at: string
+  updated_at: string
 }

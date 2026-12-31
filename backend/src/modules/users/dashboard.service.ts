@@ -8,6 +8,12 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     { data: businesses },
     { data: leads },
     { data: activities },
+    { data: teams },
+    { data: audits },
+    { data: outreachEmails },
+    { data: smsMessages },
+    { data: scheduledJobs },
+    { data: proposals },
   ] = await Promise.all([
     admin
       .from("businesses")
@@ -26,6 +32,12 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(10),
+    admin.from("teams").select("id").eq("owner_id", userId),
+    admin.from("website_audits").select("id").eq("user_id", userId),
+    admin.from("outreach_emails").select("id").eq("user_id", userId),
+    admin.from("sms_messages").select("id").eq("user_id", userId),
+    admin.from("scheduled_discovery_jobs").select("id").eq("user_id", userId),
+    admin.from("proposal_templates").select("id").eq("user_id", userId),
   ])
 
   const allBusinesses = (businesses || []) as Business[]
@@ -63,7 +75,6 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     .sort((a, b) => b.count - a.count)
     .slice(0, 8)
 
-  // Build 14-day trend from real created_at timestamps
   const today = new Date()
   const trendMap = new Map<string, { businesses: number; leads: number }>()
   for (let i = 13; i >= 0; i--) {
@@ -107,5 +118,11 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     recent_discoveries: allBusinesses.slice(0, 5),
     recent_leads: allLeads.slice(0, 5),
     recent_activities: recentActivities,
+    total_teams: (teams || []).length,
+    total_website_audits: (audits || []).length,
+    total_outreach_emails: (outreachEmails || []).length,
+    total_sms_messages: (smsMessages || []).length,
+    total_scheduled_jobs: (scheduledJobs || []).length,
+    total_proposals: (proposals || []).length,
   }
 }

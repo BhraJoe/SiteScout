@@ -9,8 +9,15 @@ import type {
   LeadListResponse,
   LeadNote,
   LeadStatus,
+  OutreachEmail,
+  ProposalTemplate,
   Profile,
+  ScheduledDiscoveryJob,
   SearchFilters,
+  SmsMessage,
+  Team,
+  TeamMember,
+  WebsiteAudit,
   WebsiteStatus,
 } from "@/types"
 
@@ -306,4 +313,132 @@ export const integrationService = {
       timestamp: string
       services: { supabase: boolean; google_places: boolean }
     }>("/integrations/health"),
+}
+
+// Teams
+export const teamService = {
+  list: () => api.get<{ teams: Team[] }>("/teams"),
+  create: (body: { name: string; slug: string; description?: string | null }) =>
+    api.post<{ team: Team }>("/teams", body),
+  get: (id: string) => api.get<{ team: Team }>(`/teams/${id}`),
+  update: (id: string, body: { name?: string; slug?: string; description?: string | null }) =>
+    api.patch<{ team: Team }>(`/teams/${id}`, body),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/teams/${id}`),
+  members: {
+    list: (teamId: string) =>
+      api.get<{ members: TeamMember[] }>(`/teams/${teamId}/members`),
+    add: (teamId: string, body: { user_id: string; role?: "owner" | "admin" | "member" }) =>
+      api.post<{ member: TeamMember }>(`/teams/${teamId}/members`, body),
+    remove: (teamId: string, memberId: string) =>
+      api.delete<{ removed: boolean }>(`/teams/${teamId}/members/${memberId}`),
+  },
+}
+
+// Website Audits
+export const websiteAuditService = {
+  list: () => api.get<{ audits: WebsiteAudit[] }>("/website-audits"),
+  create: (body: { business_id?: string | null; lead_id?: string | null; url?: string | null }) =>
+    api.post<{ audit: WebsiteAudit }>("/website-audits", body),
+  get: (id: string) => api.get<{ audit: WebsiteAudit }>(`/website-audits/${id}`),
+  complete: (id: string, body: {
+    status: "completed" | "failed"
+    score?: number | null
+    cms_detected?: string | null
+    ssl_detected?: boolean | null
+    mobile_friendly?: boolean | null
+    page_speed_score?: number | null
+    meta_title?: string | null
+    meta_description?: string | null
+    has_analytics?: boolean | null
+    has_schema?: boolean | null
+    issues?: Array<{ type: string; severity: string; message: string }>
+    recommendations?: Array<{ title: string; description: string }>
+  }) =>
+    api.patch<{ audit: WebsiteAudit }>(`/website-audits/${id}`, body),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/website-audits/${id}`),
+}
+
+// Outreach Emails
+export const outreachService = {
+  list: () => api.get<{ emails: OutreachEmail[] }>("/outreach-emails"),
+  create: (body: { lead_id: string; subject: string; body: string; channel?: "email" | "whatsapp" | "sms" }) =>
+    api.post<{ email: OutreachEmail }>("/outreach-emails", body),
+  get: (id: string) => api.get<{ email: OutreachEmail }>(`/outreach-emails/${id}`),
+  markSent: (id: string) =>
+    api.patch<{ email: OutreachEmail }>(`/outreach-emails/${id}`, {}),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/outreach-emails/${id}`),
+}
+
+// SMS Messages
+export const smsService = {
+  list: () => api.get<{ messages: SmsMessage[] }>("/sms-messages"),
+  create: (body: { lead_id: string; phone: string; message: string }) =>
+    api.post<{ message: SmsMessage }>("/sms-messages", body),
+  get: (id: string) => api.get<{ message: SmsMessage }>(`/sms-messages/${id}`),
+  markSent: (id: string) =>
+    api.patch<{ message: SmsMessage }>(`/sms-messages/${id}`, {}),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/sms-messages/${id}`),
+}
+
+// Scheduled Discovery Jobs
+export const scheduledJobService = {
+  list: () => api.get<{ jobs: ScheduledDiscoveryJob[] }>("/scheduled-jobs"),
+  create: (body: {
+    name: string
+    country?: string
+    region?: string | null
+    city?: string | null
+    category?: string | null
+    cron_expression?: string
+  }) => api.post<{ job: ScheduledDiscoveryJob }>("/scheduled-jobs", body),
+  get: (id: string) => api.get<{ job: ScheduledDiscoveryJob }>(`/scheduled-jobs/${id}`),
+  update: (id: string, body: {
+    name?: string
+    region?: string | null
+    city?: string | null
+    category?: string | null
+    cron_expression?: string
+    is_active?: boolean
+  }) => api.patch<{ job: ScheduledDiscoveryJob }>(`/scheduled-jobs/${id}`, body),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/scheduled-jobs/${id}`),
+  run: () => api.post<{ results: Array<{ jobId: string; found: number; error?: string }> }>("/scheduled-jobs/run", {}),
+}
+
+// Proposal Templates
+export const proposalService = {
+  list: () => api.get<{ templates: ProposalTemplate[] }>("/proposals"),
+  create: (body: {
+    name: string
+    title?: string
+    price_tier?: "starter" | "growth" | "enterprise"
+    price_amount?: number
+    currency?: string
+    timeline_days?: number
+    includes_seo?: boolean
+    includes_hosting?: boolean
+    includes_maintenance?: boolean
+    content_blocks?: Array<{ type: string; title: string; content: string }>
+    is_default?: boolean
+  }) => api.post<{ template: ProposalTemplate }>("/proposals", body),
+  get: (id: string) => api.get<{ template: ProposalTemplate }>(`/proposals/${id}`),
+  update: (id: string, body: Partial<{
+    name: string
+    title: string
+    price_tier: "starter" | "growth" | "enterprise"
+    price_amount: number
+    currency: string
+    timeline_days: number
+    includes_seo: boolean
+    includes_hosting: boolean
+    includes_maintenance: boolean
+    content_blocks: Array<{ type: string; title: string; content: string }>
+    is_default: boolean
+  }>) => api.patch<{ template: ProposalTemplate }>(`/proposals/${id}`, body),
+  delete: (id: string) => api.delete<{ deleted: boolean }>(`/proposals/${id}`),
+}
+
+// Lead conversion score
+export const leadConversionService = {
+  calculate: (leadId: string) =>
+    api.post<{ lead: Lead }>(`/leads/${leadId}/conversion-score`, {}),
 }

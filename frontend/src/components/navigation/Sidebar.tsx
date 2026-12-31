@@ -13,6 +13,12 @@ import {
   Settings,
   LogOut,
   X,
+  Shield,
+  Mail,
+  Map,
+  FileText,
+  Clock,
+  Users as UsersIcon,
 } from "lucide-react"
 import { cn } from "@/components/ui/utils"
 import { Button } from "@/components/ui/button"
@@ -20,11 +26,18 @@ import { Button } from "@/components/ui/button"
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Find Businesses", href: "/find-businesses", icon: MapPin },
+  { name: "Discovery Map", href: "/map", icon: Map },
   { name: "All Leads", href: "/leads", icon: Users },
   { name: "No Website", href: "/no-website", icon: GlobeLock },
   { name: "Contacted", href: "/contacted", icon: PhoneCall },
   { name: "Interested", href: "/interested", icon: Sparkles },
   { name: "Converted", href: "/converted", icon: CheckCircle2 },
+  { name: "Website Audits", href: "/website-audits", icon: Shield },
+  { name: "Outreach Emails", href: "/outreach", icon: Mail },
+  { name: "SMS Messages", href: "/sms", icon: PhoneCall },
+  { name: "Scheduled Jobs", href: "/scheduled-jobs", icon: Clock },
+  { name: "Proposals", href: "/proposals", icon: FileText },
+  { name: "Teams", href: "/teams", icon: UsersIcon },
   { name: "Settings", href: "/settings", icon: Settings },
 ]
 

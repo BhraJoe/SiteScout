@@ -14,6 +14,9 @@ import {
   PhoneCall,
   Trash2,
   Edit3,
+  RefreshCw,
+  Shield,
+  Target,
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,8 +27,8 @@ import { LeadFormModal } from "@/components/leads/LeadFormModal"
 import { OpportunityScoreCard } from "@/components/shared/OpportunityScoreCard"
 import { LeadStatusBadge, WebsiteStatusBadge } from "@/components/shared/StatusBadge"
 import { LEAD_STATUS_OPTIONS } from "@/lib/constants"
-import { activityService, leadService } from "@/services/api"
-import type { Lead, LeadActivity, LeadNote, LeadStatus } from "@/types"
+import { activityService, leadConversionService, leadService, websiteAuditService, outreachService } from "@/services/api"
+import type { Lead, LeadActivity, LeadNote, LeadStatus, WebsiteAudit } from "@/types"
 
 export default function LeadDetailsPage() {
   const params = useParams<{ id: string }>()
@@ -47,6 +50,13 @@ export default function LeadDetailsPage() {
   const [contactNote, setContactNote] = useState("")
   const [followUpDate, setFollowUpDate] = useState("")
   const [followUpNote, setFollowUpNote] = useState("")
+  const [calculatingScore, setCalculatingScore] = useState(false)
+  const [auditOpen, setAuditOpen] = useState(false)
+  const [auditUrl, setAuditUrl] = useState("")
+  const [outreachOpen, setOutreachOpen] = useState(false)
+  const [outreachSubject, setOutreachSubject] = useState("")
+  const [outreachBody, setOutreachBody] = useState("")
+  const [outreachChannel, setOutreachChannel] = useState<"email" | "whatsapp" | "sms">("email")
 
   const loadLead = useCallback(async () => {
     setLoading(true)
@@ -132,6 +142,62 @@ export default function LeadDetailsPage() {
     router.push("/leads")
   }
 
+  const handleCalculateConversionScore = async () => {
+    if (!lead) return
+    setCalculatingScore(true)
+    setError(null)
+    try {
+      await leadConversionService.calculate(lead.id)
+      setBanner("Conversion score calculated.")
+      await loadLead()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to calculate conversion score")
+    } finally {
+      setCalculatingScore(false)
+    }
+  }
+
+  const handleCreateAudit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!lead || !auditUrl.trim()) return
+    setError(null)
+    try {
+      await websiteAuditService.create({
+        business_id: lead.business_id || undefined,
+        lead_id: lead.id,
+        url: auditUrl.trim(),
+      })
+      setAuditOpen(false)
+      setAuditUrl("")
+      setBanner("Website audit created.")
+      await loadLead()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create website audit")
+    }
+  }
+
+  const handleCreateOutreach = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!lead || !outreachSubject.trim() || !outreachBody.trim()) return
+    setError(null)
+    try {
+      await outreachService.create({
+        lead_id: lead.id,
+        subject: outreachSubject.trim(),
+        body: outreachBody.trim(),
+        channel: outreachChannel,
+      })
+      setOutreachOpen(false)
+      setOutreachSubject("")
+      setOutreachBody("")
+      setOutreachChannel("email")
+      setBanner("Outreach message created.")
+      await loadLead()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create outreach message")
+    }
+  }
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -178,28 +244,32 @@ export default function LeadDetailsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-48">
-            <Select value={lead.status} onValueChange={handleStatusChange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {LEAD_STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="w-48">
+              <Select value={lead.status} onValueChange={handleStatusChange}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEAD_STATUS_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button variant="outline" onClick={handleCalculateConversionScore} disabled={calculatingScore}>
+              <Target className={`h-4 w-4 mr-2 ${calculatingScore ? "animate-spin" : ""}`} />
+              Calculate Conversion Score
+            </Button>
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
+              <Edit3 className="h-4 w-4 mr-2" /> Edit
+            </Button>
+            <Button variant="destructive" onClick={handleDelete}>
+              <Trash2 className="h-4 w-4 mr-2" /> Delete
+            </Button>
           </div>
-          <Button variant="outline" onClick={() => setEditOpen(true)}>
-            <Edit3 className="h-4 w-4 mr-2" /> Edit
-          </Button>
-          <Button variant="destructive" onClick={handleDelete}>
-            <Trash2 className="h-4 w-4 mr-2" /> Delete
-          </Button>
-        </div>
       </div>
 
       {error && (
@@ -434,6 +504,106 @@ export default function LeadDetailsPage() {
         </div>
 
         <div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Target className="h-4 w-4 text-primary" />
+                Conversion Score
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-2xl font-bold text-foreground">
+                  {lead.conversion_score ?? "—"}/100
+                </span>
+                <Button
+                  variant="outline"
+                  size="small"
+                  onClick={handleCalculateConversionScore}
+                  disabled={calculatingScore}
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 mr-1 ${calculatingScore ? "animate-spin" : ""}`} />
+                  Recalculate
+                </Button>
+              </div>
+              {lead.conversion_score != null && (
+                <p className="text-xs text-muted-foreground">
+                  Predicts likelihood of converting to a website project client.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Shield className="h-4 w-4 text-primary" />
+                Website Audit
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <form onSubmit={handleCreateAudit} className="space-y-2">
+                <Input
+                  value={auditUrl}
+                  onChange={(e) => setAuditUrl(e.target.value)}
+                  placeholder="https://example.com"
+                  required
+                />
+                <Button type="submit" size="small" className="w-full">
+                  Create Audit
+                </Button>
+              </form>
+              <p className="text-xs text-muted-foreground">
+                Audit the lead's website for tech stack, SEO, and performance gaps.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Mail className="h-4 w-4 text-primary" />
+                Outreach Message
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <form onSubmit={handleCreateOutreach} className="space-y-2">
+                <Input
+                  value={outreachSubject}
+                  onChange={(e) => setOutreachSubject(e.target.value)}
+                  placeholder="Subject line"
+                  required
+                />
+                <Select
+                  value={outreachChannel}
+                  onValueChange={(v) => setOutreachChannel(v as "email" | "whatsapp" | "sms")}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Channel" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="email">Email</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="sms">SMS</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Textarea
+                  value={outreachBody}
+                  onChange={(e) => setOutreachBody(e.target.value)}
+                  placeholder="Your outreach message..."
+                  className="h-32"
+                  required
+                />
+                <Button type="submit" size="small" className="w-full">
+                  Create Outreach
+                </Button>
+              </form>
+              <p className="text-xs text-muted-foreground">
+                Draft an outreach email, WhatsApp, or SMS message for this lead.
+              </p>
+            </CardContent>
+          </Card>
+
           <OpportunityScoreCard
             score={lead.opportunity_score}
             breakdown={lead.opportunity_breakdown}
